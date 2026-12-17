@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,follow">
+<title>LGTM spreads, and the starter work goes with it — figure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=Gaegu:wght@400;700&amp;family=Kalam:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFFFF;
+    --paper2:#F5F5F5;
+    --ink:#2B2620;
+    --ink-soft:#5A5044;
+    --faint:#9A8C72;
+    --gold:#C79A3B;
+    --gold-deep:#A8781E;
+    --teal:#3C6A6F;      /* pay to a person */
+    --red:#A8433A;       /* the LGTM habit */
+    --junk:#8C7F68;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(circle at 15% 20%, rgba(168,67,58,0.045), transparent 42%),
+      radial-gradient(circle at 88% 78%, rgba(60,106,111,0.06), transparent 46%),
+      var(--paper);
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:22px 14px 18px;
+    font-family:'Kalam',cursive;color:var(--ink);
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:0.45;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(139,126,104,0.03) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(139,126,104,0.025) 0 1px, transparent 1px 4px);
+    mix-blend-mode:multiply;
+  }
+  .frame{
+    width:min(920px,100%);
+    background:linear-gradient(180deg,#FFFFFF,#F7F7F7);
+    border:2.5px solid var(--ink);
+    border-radius:20px 16px 20px 16px/16px 20px 16px 20px;
+    box-shadow:5px 7px 0 rgba(43,38,32,0.12);
+    padding:22px 18px 14px;
+    position:relative;
+    z-index:2;
+  }
+  .tab{
+    position:absolute;top:-14px;left:28px;
+    background:var(--red);color:#FFFFFF;
+    font-family:'Gaegu',cursive;font-weight:700;font-size:13px;
+    letter-spacing:1.5px;text-transform:uppercase;
+    padding:3px 14px;border-radius:9px;transform:rotate(-1.5deg);
+  }
+  h2{
+    font-family:'Caveat',cursive;font-weight:700;
+    font-size:clamp(24px,3.6vw,34px);line-height:1.05;
+    text-align:center;margin:6px 0 4px;transform:rotate(-0.4deg);
+  }
+  .sub{
+    text-align:center;font-size:clamp(13px,1.9vw,15px);line-height:1.45;
+    color:var(--ink-soft);max-width:660px;margin:0 auto 8px;
+  }
+  svg{display:block}
+  #fig{width:100%;height:auto;overflow:visible}
+
+  /* office desks */
+  .node .halo{opacity:0;transition:opacity .45s ease}
+  .node.inf .halo{opacity:1}
+  .node .head{transition:stroke .3s ease}
+  .node.inf .head{stroke:var(--red);stroke-width:2.6}
+  .node .glazed{display:none}
+  .node.inf .glazed{display:inline}
+  .node.inf .open{display:none}
+  .node .tag{opacity:0;transition:opacity .4s ease .35s}
+  .node.inf .tag{opacity:1}
+  .edge{transition:stroke .4s ease, opacity .4s ease}
+  .edge.inf{stroke:var(--red);stroke-dasharray:none;opacity:.42}
+
+  /* the first rung */
+  .person .fig{transition:opacity .9s ease, transform .9s ease}
+  .person.gone .fig{opacity:.3;transform:translateY(8px)}
+  .person .frown{display:none}
+  .person.gone .frown{display:inline}
+  .person.gone .smile{display:none}
+  .person .status{opacity:0;transition:opacity .6s ease .3s}
+  .person.gone .status{opacity:1}
+  .meterFill{transition:fill .4s ease}
+
+  .steprow{
+    display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;
+    margin-top:6px;
+  }
+  .step{
+    font-family:'Caveat',cursive;font-weight:600;
+    font-size:clamp(18px,2.5vw,22px);line-height:1.15;color:var(--ink);
+    min-height:2.3em;display:flex;align-items:center;
+  }
+  .step.fresh{animation:stepIn .45s ease both}
+  @keyframes stepIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .step .n{color:var(--red);font-weight:700;margin-right:8px}
+  .step b{color:var(--red);font-weight:700}
+  .controls{display:flex;gap:8px}
+  button{
+    font-family:'Gaegu',cursive;font-weight:700;font-size:14px;color:var(--ink);
+    background:var(--paper2);border:2px solid var(--ink);
+    border-radius:11px 9px 12px 10px/9px 12px 10px 11px;
+    min-height:44px;min-width:44px;padding:6px 12px;cursor:pointer;box-shadow:2px 3px 0 rgba(43,38,32,0.16);
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  button:hover{transform:translate(-1px,-1px);box-shadow:3px 4px 0 rgba(43,38,32,0.2)}
+  button:active{transform:translate(1px,2px);box-shadow:1px 1px 0 rgba(43,38,32,0.2)}
+  button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+  button.ghost{background:transparent;border-style:dashed}
+
+  .legend{
+    display:flex;gap:8px 18px;justify-content:center;flex-wrap:wrap;
+    margin-top:8px;font-family:'Gaegu',cursive;font-size:13.5px;color:var(--ink-soft);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend svg{width:18px;height:18px;overflow:visible}
+  .sw{width:14px;height:14px;border:2px solid var(--ink);border-radius:3px;display:inline-block}
+  .sw.teal{background:var(--teal)}
+  .scenario-note{margin-top:10px;text-align:center;font-size:12px;line-height:1.5;color:var(--ink-soft)}
+  noscript p{margin:12px 0;font-family:system-ui,sans-serif;line-height:1.5}
+
+  @media (max-width:560px){
+    body{padding:20px 6px 12px}
+    .frame{padding:20px 10px 12px}
+    .sub{display:none}
+    .steprow{grid-template-columns:1fr;gap:6px}
+    .step{justify-content:center;text-align:center;min-height:2.4em}
+    .controls{justify-content:center}
+    .legend{gap:6px 12px;font-size:12.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .controls{display:none}
+    .node .halo,.node .head,.node .tag,.edge,.person .fig,.person .status,.meterFill{transition:none}
+    .step.fresh{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+  <noscript><p>This conceptual illustration shows a possible feedback loop: reviewers accept AI output, paid starter work shifts to agents, and newcomers lose opportunities to practice. JavaScript enables the animated version.</p></noscript>
+  <div class="tab">the contagion</div>
+  <h2>LGTM spreads, and the starter work goes with it.</h2>
+  <p class="sub">Watch one &ldquo;looks good to me&rdquo; move through an office. Every desk it reaches hands its starter tasks to AI agents, and the people who learned on that work stop getting paid.</p>
+
+  <svg id="fig" viewBox="0 0 920 470" role="img" aria-label="Animated illustration. An AI agent's polished draft reaches one reviewer, who says LGTM, looks good to me. The habit spreads like a virus from desk to desk through an office of eight people. Each infected desk stops sending its starter tasks to people and hands them to AI agents instead, so the swarm of agents grows. On the first rung of the career ladder, an artist, a writer, and a new graduate stop receiving paid work one after another, and fade out. By the end every desk says LGTM, twenty-five agents do the starter work, and none of it is paid to people.">
+    <defs>
+      <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/></filter>
+      <filter id="rough2"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+
+      <!-- a starter task: a sheet of paper -->
+      <g id="doc">
+        <rect x="-10" y="-13" width="20" height="26" rx="2.5" fill="#F4ECDA" stroke="#2B2620" stroke-width="1.4" filter="url(#rough2)"/>
+        <line x1="-6" y1="-7" x2="6" y2="-7" stroke="#7A6E58" stroke-width="1.1"/>
+        <line x1="-6" y1="-2" x2="3" y2="-2" stroke="#7A6E58" stroke-width="1.1"/>
+        <line x1="-6" y1="3" x2="6" y2="3" stroke="#7A6E58" stroke-width="1.1"/>
+        <line x1="-6" y1="8" x2="1" y2="8" stroke="#7A6E58" stroke-width="1.1"/>
+      </g>
+      <!-- the agent's polished draft -->
+      <g id="docShiny">
+        <rect x="-11" y="-14" width="22" height="28" rx="2.5" fill="#FFFDF6" stroke="#2B2620" stroke-width="1.6" filter="url(#rough2)"/>
+        <rect x="-7" y="-9" width="14" height="8" rx="1.5" fill="#DCE7E8" stroke="#3C6A6F" stroke-width="1"/>
+        <line x1="-7" y1="3" x2="7" y2="3" stroke="#7A6E58" stroke-width="1.1"/>
+        <line x1="-7" y1="8" x2="3" y2="8" stroke="#7A6E58" stroke-width="1.1"/>
+        <path d="M14,-18 L15.6,-13.6 L20,-12 L15.6,-10.4 L14,-6 L12.4,-10.4 L8,-12 L12.4,-13.6 Z" fill="#C79A3B" stroke="#A8781E" stroke-width="0.7"/>
+      </g>
+      <!-- an AI agent -->
+      <g id="bot">
+        <line x1="0" y1="-9" x2="0" y2="-13.5" stroke="#2B2620" stroke-width="1.5"/>
+        <circle cx="0" cy="-14.5" r="2.2" fill="#C79A3B" stroke="#2B2620" stroke-width="1"/>
+        <rect x="-11" y="-9" width="22" height="18" rx="4.5" fill="#DCE7E8" stroke="#2B2620" stroke-width="1.6" filter="url(#rough2)"/>
+        <circle cx="-4.5" cy="-1.5" r="2.3" fill="currentColor"/>
+        <circle cx="4.5" cy="-1.5" r="2.3" fill="currentColor"/>
+        <line x1="-4" y1="4.5" x2="4" y2="4.5" stroke="#2B2620" stroke-width="1.4" stroke-linecap="round"/>
+      </g>
+      <!-- the LGTM habit: a virus particle (spikes added by script) -->
+      <g id="virus"><g id="virusSpikes"></g><circle r="6" fill="#A8433A" stroke="#7E2F28" stroke-width="1.4"/><circle cx="-2" cy="-2" r="1.6" fill="#D98A80"/></g>
+
+      <marker id="arRed" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M1,1 L10,6 L1,11" fill="none" stroke="#A8433A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+      <marker id="arTeal" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M1,1 L10,6 L1,11" fill="none" stroke="#3C6A6F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+    </defs>
+    <g id="world"></g>
+  </svg>
+
+  <div class="steprow">
+    <p class="step" id="step"></p>
+    <div class="controls">
+      <button id="pauseBtn" type="button" aria-pressed="false">Pause</button>
+      <button id="replayBtn" type="button" class="ghost">Replay</button>
+    </div>
+  </div>
+
+  <div class="legend" aria-hidden="true">
+    <span><svg viewBox="-12 -12 24 24"><use href="#virus"/></svg> the LGTM habit</span>
+    <span><svg viewBox="-12 -15 24 30"><use href="#doc"/></svg> a starter task</span>
+    <span><svg viewBox="-13 -17 26 28" style="color:#2B2620"><use href="#bot"/></svg> an AI agent</span>
+    <span><i class="sw teal"></i> pay to a person</span>
+  </div>
+  <p class="scenario-note">Illustrative scenario. The counts and percentages describe this animation, not measured employment effects.</p>
+</div>
+
+<script>
+(function(){
+  const NS="http://www.w3.org/2000/svg";
+  const svg=document.getElementById("fig");
+  const world=document.getElementById("world");
+  const stepEl=document.getElementById("step");
+  const frameEl=document.getElementById("frame");
+  const pauseBtn=document.getElementById("pauseBtn");
+  const replayBtn=document.getElementById("replayBtn");
+  const reduceMQ=window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reduce=reduceMQ.matches;
+  const narrowMQ=window.matchMedia("(max-width: 560px)");
+
+  const INK="#2B2620", RED="#A8433A", TEAL="#3C6A6F", GOLD="#C79A3B", GOLD_DEEP="#A8781E";
+  const SOFT="#5A5044", FAINT="#9A8C72", GUIDE="#B7A98C";
+
+  // ---------- the story ----------
+  // who talks to whom in the office
+  const EDGES=[[0,1],[0,2],[0,3],[1,3],[1,4],[2,5],[3,5],[3,6],[4,6],[5,7],[6,7]];
+  // which person each desk used to hire for its starter work (artist, writer, new grad)
+  const CLIENT=[0,0,0,1,1,1,2,2];
+  const STEPS=[
+    [0,    "1", "Starter tasks pay an artist, a writer, and a new grad to learn the craft."],
+    [3.0,  "2", "An agent&rsquo;s draft looks good enough. One reviewer says <b>LGTM</b>."],
+    [6.8,  "3", "Peers copy the habit. It spreads desk to desk."],
+    [9.8,  "4", "Every desk that catches it hands its starter tasks to agents."],
+    [14.5, "5", "The work still ships. The pay for people stops."],
+    [20.0, "6", "Less paid practice leaves fewer paths into the craft."]
+  ];
+  const FINAL_STEP="By the end, every desk says <b>LGTM</b>, agents do all the starter work, and none of it pays a person.";
+  const T_DRAFT=3.0, T_STOP_TASKS=27.4, T_FADE=29.2, T_LOOP=30.2;
+  const AGENTS_PER_DESK=3, PAY_PER_TASK=22, PAY_DECAY=14, GONE_BELOW=16;
+
+  // ---------- two layouts: wide for the article column, tall for phones ----------
+  function grid(x0,y0,dx,dy,cols,rows){
+    const out=[];
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) out.push([x0+c*dx,y0+r*dy]);
+    return out;
+  }
+  const LAYOUTS={
+    wide:{
+      vb:[920,470],
+      office:{x:18,y:62,w:334,h:330,tx:185,ty:30,title:"the office",sub:"who signs off on the work"},
+      nodes:[[185,108],[90,160],[285,155],[190,215],[75,265],[290,262],[150,330],[270,342]],
+      farm:{x:470,y:62,w:425,h:143,tx:682,ty:30,title:"the agents",sub:"fast, cheap, good enough"},
+      slots:grid(500,115,41,31,10,3),
+      rung:{x:470,y:256,w:425,h:138,tx:682,ty:228,title:"the first rung",sub:"paid starter work is where people learn the craft"},
+      people:[[560,304],[682,304],[805,304]],
+      payLabel:true,
+      gates:{agent:[420,138],person:[420,318]},
+      routes:[
+        {d:"M352,150 C392,150 420,136 466,136",color:RED,marker:"arRed",label:"ask an agent",lx:411,ly:126},
+        {d:"M352,300 C392,300 420,318 466,318",color:TEAL,marker:"arTeal",label:"hire a person",lx:411,ly:292}
+      ],
+      stats:{y:410,h:54,boxes:[[30,300],[325,595],[620,890]],
+        labels:["desks saying LGTM","starter tasks paid to people","AI agents doing the work"]}
+    },
+    tall:{
+      vb:[400,576],
+      office:{x:10,y:52,w:212,h:272,tx:116,ty:22,title:"the office",sub:"who signs off"},
+      nodes:[[116,98],[50,142],[182,140],[116,188],[46,236],[186,234],[84,284],[162,288]],
+      farm:{x:236,y:52,w:156,h:272,tx:314,ty:22,title:"the agents",sub:"good enough"},
+      slots:grid(259,106,37,31,4,7),
+      rung:{x:10,y:368,w:382,h:134,tx:200,ty:340,title:"the first rung",sub:"paid starter work is where people learn"},
+      people:[[85,412],[201,412],[317,412]],
+      payLabel:false,
+      gates:{agent:[229,150],person:[200,352]},
+      routes:[],
+      stats:{y:514,h:54,boxes:[[10,132],[140,262],[270,392]],
+        labels:["desks saying LGTM","tasks paid to people","AI agents at work"]}
+    }
+  };
+  const PEOPLE=[
+    {name:"artist",   shirt:"#E2B8A4"},
+    {name:"writer",   shirt:"#B9CFCF"},
+    {name:"new grad", shirt:"#E6D29E"}
+  ];
+
+  // ---------- helpers ----------
+  function el(tag,attrs,parent){
+    const e=document.createElementNS(NS,tag);
+    if(attrs) for(const k in attrs) e.setAttribute(k,attrs[k]);
+    if(parent) parent.appendChild(e);
+    return e;
+  }
+  function text(x,y,str,attrs,parent){
+    const t=el("text",Object.assign({x:x,y:y,"text-anchor":"middle"},attrs||{}),parent);
+    t.textContent=str;
+    return t;
+  }
+  function mulberry32(a){
+    return function(){
+      a|=0;a=a+0x6D2B79F5|0;
+      let t=Math.imul(a^a>>>15,1|a);
+      t=t+Math.imul(t^t>>>7,61|t)^t;
+      return((t^t>>>14)>>>0)/4294967296;
+    };
+  }
+  const easeInOut=p=>p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  const easeOutBack=p=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2);};
+  function quad(p,a,c,b){
+    const q=1-p;
+    return [q*q*a[0]+2*q*p*c[0]+p*p*b[0], q*q*a[1]+2*q*p*c[1]+p*p*b[1]];
+  }
+
+  // virus spikes
+  (function(){
+    const g=document.getElementById("virusSpikes");
+    for(let k=0;k<8;k++){
+      const a=k*Math.PI/4, c=Math.cos(a), s=Math.sin(a);
+      el("line",{x1:(5*c).toFixed(2),y1:(5*s).toFixed(2),x2:(9.5*c).toFixed(2),y2:(9.5*s).toFixed(2),stroke:"#7E2F28","stroke-width":1.6,"stroke-linecap":"round"},g);
+      el("circle",{cx:(10.2*c).toFixed(2),cy:(10.2*s).toFixed(2),r:1.9,fill:RED},g);
+    }
+  })();
+
+  // ---------- build the scene ----------
+  let L=null, E=null;
+
+  function zoneTitle(z,parent){
+    text(z.tx,z.ty,z.title,{"font-family":"Gaegu,cursive","font-weight":700,"font-size":16,fill:SOFT},parent);
+    text(z.tx,z.ty+16,z.sub,{"font-family":"Kalam,cursive","font-size":12,fill:FAINT},parent);
+  }
+
+  function drawDesk(i,x,y,parent){
+    const g=el("g",{class:"node",transform:`translate(${x},${y})`},parent);
+    el("circle",{class:"halo",r:24,fill:"rgba(168,67,58,0.13)"},g);
+    el("path",{d:"M-15,24 q15,-15 30,0",fill:"#C9B58E",stroke:INK,"stroke-width":2,filter:"url(#rough2)"},g);
+    el("circle",{class:"head",r:13,fill:"#D9C6A0",stroke:INK,"stroke-width":2,filter:"url(#rough2)"},g);
+    const open=el("g",{class:"open"},g);
+    el("circle",{cx:-4.5,cy:-1.5,r:1.7,fill:INK},open);
+    el("circle",{cx:4.5,cy:-1.5,r:1.7,fill:INK},open);
+    el("path",{d:"M-4,4.5 q4,2.6 8,0",fill:"none",stroke:INK,"stroke-width":1.4,"stroke-linecap":"round"},open);
+    const glazed=el("g",{class:"glazed"},g);
+    el("line",{x1:-7,y1:-1.5,x2:-2,y2:-1.5,stroke:INK,"stroke-width":1.7,"stroke-linecap":"round"},glazed);
+    el("line",{x1:2,y1:-1.5,x2:7,y2:-1.5,stroke:INK,"stroke-width":1.7,"stroke-linecap":"round"},glazed);
+    el("line",{x1:-3,y1:6,x2:3,y2:6,stroke:INK,"stroke-width":1.4,"stroke-linecap":"round"},glazed);
+    text(0,33,"LGTM",{class:"tag","font-family":"Gaegu,cursive","font-weight":700,"font-size":11.5,fill:RED,transform:"rotate(-6)","letter-spacing":"0.5"},g);
+    if(i===0) text(0,-21,"one reviewer",{"font-family":"Kalam,cursive","font-size":11,fill:FAINT},g);
+    return {g:g,x:x,y:y};
+  }
+
+  function drawPerson(j,x,y,parent){
+    const p=PEOPLE[j];
+    const g=el("g",{class:"person",transform:`translate(${x},${y})`},parent);
+    const fig=el("g",{class:"fig"},g);
+    // body
+    el("path",{d:"M-15,44 L-13,25 Q-12,15 0,15 Q12,15 13,25 L15,44 Z",fill:p.shirt,stroke:INK,"stroke-width":2,filter:"url(#rough2)"},fig);
+    // props held in hand
+    if(j===0){
+      el("ellipse",{cx:-22,cy:31,rx:8,ry:5.5,fill:"#F4ECDA",stroke:INK,"stroke-width":1.5,filter:"url(#rough2)"},fig);
+      el("circle",{cx:-25,cy:30,r:1.6,fill:RED},fig);
+      el("circle",{cx:-20,cy:29,r:1.6,fill:TEAL},fig);
+      el("circle",{cx:-21,cy:33.5,r:1.6,fill:GOLD},fig);
+      el("line",{x1:14,y1:33,x2:26,y2:14,stroke:"#7A5A3A","stroke-width":2.4,"stroke-linecap":"round"},fig);
+      el("ellipse",{cx:27,cy:12,rx:2.4,ry:3.6,fill:TEAL,transform:"rotate(32 27 12)"},fig);
+    }else if(j===1){
+      el("rect",{x:-31,y:20,width:13,height:17,rx:1.5,fill:"#F4ECDA",stroke:INK,"stroke-width":1.4,filter:"url(#rough2)"},fig);
+      el("line",{x1:-28,y1:25,x2:-21,y2:25,stroke:"#7A6E58","stroke-width":1},fig);
+      el("line",{x1:-28,y1:29,x2:-22,y2:29,stroke:"#7A6E58","stroke-width":1},fig);
+      el("line",{x1:-28,y1:33,x2:-21,y2:33,stroke:"#7A6E58","stroke-width":1},fig);
+      el("line",{x1:14,y1:34,x2:25,y2:15,stroke:GOLD,"stroke-width":3.2,"stroke-linecap":"round"},fig);
+      el("path",{d:"M25,15 l2.4,-4.6 l-0.6,5.4 Z",fill:INK},fig);
+    }else{
+      el("rect",{x:14,y:22,width:15,height:5,rx:2.5,fill:"#F4ECDA",stroke:INK,"stroke-width":1.3,transform:"rotate(-20 21 24)"},fig);
+      el("line",{x1:22,y1:22,x2:22,y2:27.5,stroke:RED,"stroke-width":1.5,transform:"rotate(-20 21 24)"},fig);
+    }
+    // head
+    el("circle",{r:13,fill:"#E8D6B5",stroke:INK,"stroke-width":2,filter:"url(#rough2)"},fig);
+    el("circle",{cx:-4.5,cy:-1,r:1.7,fill:INK},fig);
+    el("circle",{cx:4.5,cy:-1,r:1.7,fill:INK},fig);
+    el("path",{class:"smile",d:"M-4,5 q4,3 8,0",fill:"none",stroke:INK,"stroke-width":1.4,"stroke-linecap":"round"},fig);
+    el("path",{class:"frown",d:"M-4,7 q4,-3 8,0",fill:"none",stroke:INK,"stroke-width":1.4,"stroke-linecap":"round"},fig);
+    // headwear
+    if(j===0){
+      el("path",{d:"M-14,-6 q1,-11 14,-11 q13,0 13,8 q-11,-3 -27,3 Z",fill:RED,stroke:INK,"stroke-width":1.6,filter:"url(#rough2)"},fig);
+      el("line",{x1:0,y1:-17,x2:1,y2:-21,stroke:INK,"stroke-width":1.8,"stroke-linecap":"round"},fig);
+    }else if(j===2){
+      el("path",{d:"M-10,-9 L-10,-5 Q0,-1 10,-5 L10,-9 Z",fill:INK},fig);
+      el("path",{d:"M-18,-12 L0,-19 L18,-12 L0,-5 Z",fill:INK,stroke:INK,"stroke-width":1.2,"stroke-linejoin":"round"},fig);
+      el("path",{d:"M0,-12 L13,-11 L14,-2",fill:"none",stroke:GOLD,"stroke-width":1.6,"stroke-linecap":"round"},fig);
+    }
+    // name + pay meter
+    text(0,67,p.name,{"font-family":"Gaegu,cursive","font-weight":700,"font-size":14,fill:INK},g);
+    el("rect",{x:-38,y:74,width:76,height:9,rx:3,fill:"#F5F5F5",stroke:INK,"stroke-width":1.6},g);
+    const fill=el("rect",{class:"meterFill",x:-37,y:75,width:74,height:7,rx:2,fill:TEAL},g);
+    const status=text(0,-26,"no paid work",{class:"status","font-family":"Caveat,cursive","font-weight":700,"font-size":17,fill:RED},g);
+    return {g:g,x:x,y:y,fill:fill,status:status};
+  }
+
+  function build(){
+    L=narrowMQ.matches?LAYOUTS.tall:LAYOUTS.wide;
+    svg.setAttribute("viewBox",`0 0 ${L.vb[0]} ${L.vb[1]}`);
+    while(world.firstChild) world.removeChild(world.firstChild);
+    E={nodes:[],edges:[],bots:[],people:[],stats:[]};
+    const base=el("g",{},world);
+
+    // office
+    const o=L.office;
+    el("rect",{x:o.x,y:o.y,width:o.w,height:o.h,rx:16,fill:"rgba(255,255,255,0.55)",stroke:GUIDE,"stroke-width":2,"stroke-dasharray":"7 6",filter:"url(#rough)"},base);
+    zoneTitle(o,base);
+    EDGES.forEach(([a,b])=>{
+      const A=L.nodes[a], B=L.nodes[b];
+      E.edges.push({a:a,b:b,line:el("line",{class:"edge",x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:GUIDE,"stroke-width":1.6,"stroke-dasharray":"3 5"},base)});
+    });
+    L.nodes.forEach((n,i)=>E.nodes.push(drawDesk(i,n[0],n[1],base)));
+
+    // agent farm
+    const f=L.farm;
+    zoneTitle(f,base);
+    el("rect",{x:f.x,y:f.y,width:f.w,height:f.h,rx:14,fill:"#F5F5F5",stroke:INK,"stroke-width":2.6,filter:"url(#rough)"},base);
+    el("rect",{x:f.x,y:f.y,width:f.w,height:28,rx:14,fill:INK},base);
+    el("rect",{x:f.x,y:f.y+14,width:f.w,height:14,fill:INK},base);
+    text(f.x+f.w/2,f.y+19.5,"AI AGENTS",{"font-family":"Gaegu,cursive","font-weight":700,"font-size":15,fill:"#FFFFFF","letter-spacing":"1"},base);
+    const order=L.slots.map((s,k)=>k);
+    const r=mulberry32(42);
+    for(let k=order.length-1;k>0;k--){const m=Math.floor(r()*(k+1));[order[k],order[m]]=[order[m],order[k]];}
+    L.slots.forEach(s=>el("rect",{x:s[0]-11,y:s[1]-9,width:22,height:18,rx:4.5,fill:"none",stroke:"#D9D0BE","stroke-width":1.2,"stroke-dasharray":"2 3"},base));
+    order.forEach(k=>{
+      const s=L.slots[k];
+      const u=el("use",{href:"#bot",transform:`translate(${s[0]},${s[1]}) scale(0)`},base);
+      u.style.color=INK;
+      E.bots.push({use:u,x:s[0],y:s[1],blink:0});
+    });
+
+    // the first rung
+    const g=L.rung;
+    zoneTitle(g,base);
+    el("rect",{x:g.x,y:g.y,width:g.w,height:g.h,rx:16,fill:"rgba(255,255,255,0.55)",stroke:GUIDE,"stroke-width":2,"stroke-dasharray":"7 6",filter:"url(#rough)"},base);
+    const plankY=L.people[0][1]+45;
+    const rx0=g.x+16, rx1=g.x+g.w-16;
+    el("line",{x1:rx0,y1:g.y+10,x2:rx0,y2:g.y+g.h-10,stroke:"#B59F78","stroke-width":3,"stroke-linecap":"round",filter:"url(#rough2)"},base);
+    el("line",{x1:rx1,y1:g.y+10,x2:rx1,y2:g.y+g.h-10,stroke:"#B59F78","stroke-width":3,"stroke-linecap":"round",filter:"url(#rough2)"},base);
+    el("rect",{x:rx0,y:plankY,width:rx1-rx0,height:6,rx:2,fill:"#C9B58E",stroke:INK,"stroke-width":1.6,filter:"url(#rough2)"},base);
+    L.people.forEach((p,j)=>E.people.push(drawPerson(j,p[0],p[1],base)));
+    if(L.payLabel) text(L.people[0][0]-44,plankY+38,"pay",{"text-anchor":"end","font-family":"Kalam,cursive","font-size":11,fill:FAINT},base);
+
+    // route guides
+    L.routes.forEach(rt=>{
+      el("path",{d:rt.d,fill:"none",stroke:rt.color,"stroke-width":2.2,"stroke-dasharray":"4 6",opacity:0.75,"marker-end":`url(#${rt.marker})`},base);
+      text(rt.lx,rt.ly,rt.label,{"font-family":"Gaegu,cursive","font-weight":700,"font-size":13,fill:rt.color},base);
+    });
+
+    // tallies
+    const st=L.stats;
+    const colors=[RED,TEAL,INK];
+    st.boxes.forEach((b,k)=>{
+      const cx=(b[0]+b[1])/2;
+      el("rect",{x:b[0],y:st.y,width:b[1]-b[0],height:st.h,rx:10,fill:"#F7F7F7",stroke:INK,"stroke-width":2,filter:"url(#rough)"},base);
+      const big=text(cx,st.y+28,"",{"font-family":"Caveat,cursive","font-weight":700,"font-size":27,fill:colors[k]},base);
+      text(cx,st.y+st.h-9,st.labels[k],{"font-family":"Kalam,cursive","font-size":11.5,fill:SOFT},base);
+      E.stats.push(big);
+    });
+
+    // moving things fly above everything else
+    E.dyn=el("g",{},world);
+  }
+
+  // ---------- simulation ----------
+  let S=null, rng=null;
+
+  function schedule(at,fn){S.events.push({at:at,fn:fn});}
+
+  function addAgent(pop){
+    if(S.agents>=E.bots.length) return;
+    const b=E.bots[S.agents++];
+    if(pop) S.anims.push({t0:S.t,dur:0.45,step:p=>b.use.setAttribute("transform",`translate(${b.x},${b.y}) scale(${easeOutBack(p).toFixed(3)})`)});
+    else b.use.setAttribute("transform",`translate(${b.x},${b.y})`);
+  }
+
+  function setStep(i){
+    if(S.step===i) return;
+    S.step=i;
+    const s=STEPS[i];
+    const html=`<span><span class="n">${s[1]}</span>${s[2]}</span>`;
+    stepEl.innerHTML=html;
+    stepEl.classList.remove("fresh");
+    void stepEl.offsetWidth;   // restart the fade-in
+    stepEl.classList.add("fresh");
+  }
+
+  function infect(i){
+    if(S.inf[i]) return;
+    S.inf[i]=true;
+    E.nodes[i].g.classList.add("inf");
+    E.edges.forEach(e=>{if(S.inf[e.a]&&S.inf[e.b]) e.line.classList.add("inf");});
+    lgtmBubble(E.nodes[i]);
+    for(let k=0;k<AGENTS_PER_DESK;k++) schedule(S.t+0.3+k*0.28,()=>addAgent(true));
+    // the habit jumps to every colleague who hasn't caught it yet
+    E.edges.forEach(e=>{
+      const j=e.a===i?e.b:(e.b===i?e.a:-1);
+      if(j<0||S.inf[j]||S.sched[j]) return;
+      S.sched[j]=true;
+      schedule(S.t+0.8+rng()*1.0,()=>launchVirus(i,j));
+    });
+  }
+
+  function lgtmBubble(n){
+    const g=el("g",{},E.dyn);
+    const bx=n.x+14, by=n.y-30;
+    el("path",{d:"M-4,9 L-10,17 L3,9 Z",fill:RED},g);
+    el("rect",{x:-6,y:-11,width:50,height:21,rx:8,fill:RED,stroke:"#7E2F28","stroke-width":1.4},g);
+    text(19,4.5,"LGTM!",{"font-family":"Gaegu,cursive","font-weight":700,"font-size":14,fill:"#FFFFFF","letter-spacing":"0.5"},g);
+    S.anims.push({t0:S.t,dur:1.7,step:p=>{
+      const s=p<0.25?easeOutBack(p/0.25):1;
+      const op=p>0.75?(1-(p-0.75)/0.25):1;
+      g.setAttribute("transform",`translate(${bx},${by}) scale(${s.toFixed(3)})`);
+      g.setAttribute("opacity",op.toFixed(2));
+    },done:()=>g.remove()});
+  }
+
+  function launchVirus(i,j){
+    const A=E.nodes[i], B=E.nodes[j];
+    const u=el("use",{href:"#virus"},E.dyn);
+    const mx=(A.x+B.x)/2, my=(A.y+B.y)/2;
+    const dx=B.x-A.x, dy=B.y-A.y, len=Math.hypot(dx,dy)||1;
+    const ctrl=[mx-dy/len*18, my+dx/len*18];
+    S.anims.push({t0:S.t,dur:0.95,step:p=>{
+      const e=easeInOut(p);
+      const pt=quad(e,[A.x,A.y],ctrl,[B.x,B.y]);
+      const sc=p<0.15?p/0.15:(p>0.85?1-(p-0.85)/0.15*0.5:1);
+      u.setAttribute("transform",`translate(${pt[0].toFixed(1)},${pt[1].toFixed(1)}) rotate(${(p*300).toFixed(0)}) scale(${sc.toFixed(2)})`);
+    },done:()=>{u.remove();infect(j);}});
+  }
+
+  function fly(href,from,ctrl,to,dur,onArrive){
+    const u=el("use",{href:href,opacity:0},E.dyn);
+    const rot=(rng()*40-20);
+    S.anims.push({t0:S.t,dur:dur,step:p=>{
+      const e=easeInOut(p);
+      const pt=quad(e,from,ctrl,to);
+      const op=p<0.12?p/0.12:(p>0.9?1-(p-0.9)/0.1*0.7:1);
+      u.setAttribute("transform",`translate(${pt[0].toFixed(1)},${pt[1].toFixed(1)}) rotate(${(rot*(1-e*0.7)).toFixed(1)}) scale(0.82)`);
+      u.setAttribute("opacity",op.toFixed(2));
+    },done:()=>{u.remove();onArrive();}});
+  }
+
+  function emitTask(i){
+    const n=E.nodes[i];
+    const from=[n.x+8,n.y-6];
+    const dur=1.3+rng()*0.5;
+    if(S.inf[i]&&S.agents>0){
+      const b=E.bots[Math.floor(rng()*S.agents)];
+      fly("#doc",from,L.gates.agent,[b.x,b.y],dur,()=>{b.blink=S.t;});
+    }else if(!S.inf[i]){
+      const j=CLIENT[i], p=E.people[j];
+      fly("#doc",from,L.gates.person,[p.x+2,p.y-8],dur,()=>{
+        S.pay[j]=Math.min(100,S.pay[j]+PAY_PER_TASK);
+        payPop(p);
+      });
+    }
+  }
+
+  function payPop(p){
+    const t=text(p.x+16,p.y-14,"+$",{"font-family":"Caveat,cursive","font-weight":700,"font-size":19,fill:TEAL},E.dyn);
+    S.anims.push({t0:S.t,dur:0.9,step:pr=>{
+      t.setAttribute("transform",`translate(0,${(-pr*18).toFixed(1)})`);
+      t.setAttribute("opacity",(1-pr*pr).toFixed(2));
+    },done:()=>t.remove()});
+  }
+
+  function reset(){
+    rng=mulberry32(7);
+    while(E.dyn.firstChild) E.dyn.removeChild(E.dyn.firstChild);
+    E.nodes.forEach(n=>n.g.classList.remove("inf"));
+    E.edges.forEach(e=>e.line.classList.remove("inf"));
+    E.people.forEach(p=>p.g.classList.remove("gone"));
+    E.bots.forEach(b=>{b.use.setAttribute("transform",`translate(${b.x},${b.y}) scale(0)`);b.use.style.color=INK;b.blink=-9;});
+    S={
+      t:0,inf:E.nodes.map(()=>false),sched:E.nodes.map(()=>false),
+      events:[],anims:[],agents:0,pay:[90,90,90],gone:[false,false,false],
+      next:E.nodes.map(()=>0.3+rng()*2.0),step:-1
+    };
+    S.sched[0]=true;
+    addAgent(false);   // a single agent on trial
+    schedule(T_DRAFT,()=>{
+      const b=E.bots[0], n=E.nodes[0];
+      fly("#docShiny",[b.x,b.y],[(b.x+n.x)/2,Math.min(b.y,n.y)-60],[n.x+6,n.y-4],1.5,()=>infect(0));
+    });
+    world.setAttribute("opacity",1);
+    setStep(0);
+    render();
+  }
+
+  function tick(dt){
+    S.t+=dt;
+    const t=S.t;
+
+    // timed events
+    if(S.events.length){
+      const due=S.events.filter(e=>e.at<=t);
+      if(due.length){
+        S.events=S.events.filter(e=>e.at>t);
+        due.sort((a,b)=>a.at-b.at).forEach(e=>e.fn());
+      }
+    }
+    // starter tasks leave every desk at a steady rhythm
+    if(t<T_STOP_TASKS){
+      for(let i=0;i<S.next.length;i++){
+        if(t>=S.next[i]){ emitTask(i); S.next[i]=t+1.8+rng()*1.0; }
+      }
+    }
+    // animations
+    if(S.anims.length){
+      const list=S.anims;
+      S.anims=[];   // done() callbacks may queue new animations here
+      list.forEach(a=>{
+        const p=Math.min(1,(t-a.t0)/a.dur);
+        a.step(p);
+        if(p>=1){ if(a.done) a.done(); } else S.anims.push(a);
+      });
+    }
+    // pay drains unless new starter work keeps arriving
+    for(let j=0;j<3;j++){
+      S.pay[j]=Math.max(0,S.pay[j]-PAY_DECAY*dt);
+      if(!S.gone[j]&&S.pay[j]<GONE_BELOW&&t>T_DRAFT){
+        S.gone[j]=true;
+        E.people[j].g.classList.add("gone");
+      }
+    }
+    // narration
+    let si=0;
+    for(let k=0;k<STEPS.length;k++) if(t>=STEPS[k][0]) si=k;
+    setStep(si);
+    // loop
+    if(t>=T_FADE) world.setAttribute("opacity",Math.max(0,1-(t-T_FADE)/(T_LOOP-T_FADE)).toFixed(2));
+    else if(t<0.5) world.setAttribute("opacity",S.first?1:(t/0.5).toFixed(2));
+    render();
+    if(t>=T_LOOP){ reset(); S.first=false; world.setAttribute("opacity",0); }
+  }
+
+  function render(){
+    const k=S.inf.filter(Boolean).length, N=S.inf.length;
+    E.stats[0].textContent=`${k} / ${N}`;
+    const paid=Math.round(100*(N-k)/N);
+    E.stats[1].textContent=`${paid}%`;
+    E.stats[1].setAttribute("fill",paid<40?RED:TEAL);
+    E.stats[2].textContent=String(S.agents);
+    E.people.forEach((p,j)=>{
+      p.fill.setAttribute("width",(74*S.pay[j]/100).toFixed(1));
+      p.fill.setAttribute("fill",S.pay[j]<35?RED:TEAL);
+    });
+    E.bots.forEach((b,i)=>{
+      if(i>=S.agents) return;
+      b.use.style.color=(S.t-b.blink<0.35)?TEAL:INK;
+    });
+  }
+
+  // reduced motion: draw the end state, still
+  function finalState(){
+    for(let i=0;i<S.inf.length;i++){S.inf[i]=true;E.nodes[i].g.classList.add("inf");}
+    E.edges.forEach(e=>e.line.classList.add("inf"));
+    while(S.agents<1+AGENTS_PER_DESK*S.inf.length) addAgent(false);
+    S.pay=[0,0,0];
+    E.people.forEach(p=>p.g.classList.add("gone"));
+    stepEl.innerHTML=`<span>${FINAL_STEP}</span>`;
+    render();
+  }
+
+  // ---------- run ----------
+  let running=true, visible=true, last=null, animationFrame=null;
+  function updateControls(){
+    pauseBtn.textContent=running?"Pause":"Play";
+    pauseBtn.setAttribute("aria-pressed",String(!running));
+  }
+  function updatePlayback(){
+    if(reduce||!running||!visible||document.hidden){
+      if(animationFrame!==null) cancelAnimationFrame(animationFrame);
+      animationFrame=null;
+      last=null;
+    }else if(animationFrame===null){
+      animationFrame=requestAnimationFrame(frame);
+    }
+  }
+  function frame(now){
+    animationFrame=null;
+    if(running&&visible&&!document.hidden&&!reduce){
+      if(last!==null) tick(Math.min(0.05,(now-last)/1000));
+      last=now;
+    }else last=null;
+    updatePlayback();
+  }
+
+  build();
+  reset();
+  S.first=true;
+
+  // Bound preview time to this cycle: tick() resets at T_LOOP.
+  const params=new URLSearchParams(location.search);
+  const requestedTime=Number.parseFloat(params.get("t"));
+  const jump=Number.isFinite(requestedTime)?Math.min(Math.max(0,requestedTime),T_FADE-0.1):0;
+  if(reduce){
+    finalState();
+  }else if(jump>0){
+    while(S.t<jump) tick(1/60);
+    running=!params.has("hold");
+  }
+  updateControls();
+  updatePlayback();
+
+  pauseBtn.addEventListener("click",()=>{
+    running=!running;
+    updateControls();
+    updatePlayback();
+  });
+  replayBtn.addEventListener("click",()=>{
+    reset(); S.first=true;
+    running=true; last=null;
+    if(reduce) finalState();
+    updateControls();
+    updatePlayback();
+  });
+  narrowMQ.addEventListener("change",()=>{
+    build(); reset(); S.first=true; last=null;
+    if(reduce) finalState();
+    updatePlayback();
+  });
+  reduceMQ.addEventListener("change",event=>{
+    reduce=event.matches;
+    reset(); S.first=true;
+    if(reduce) finalState();
+    updatePlayback();
+  });
+  document.addEventListener("visibilitychange",updatePlayback);
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(entries=>{
+      visible=entries[0].isIntersecting;
+      updatePlayback();
+    },{threshold:0.1}).observe(frameEl);
+  }
+
+  // tell the article page how tall the figure is, so its iframe fits without scrolling
+  function postHeight(){
+    if(window.parent===window) return;
+    const cs=getComputedStyle(document.body);
+    const h=frameEl.getBoundingClientRect().height+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+8;
+    window.parent.postMessage({type:"figure-height",height:Math.ceil(h)},location.origin);
+  }
+  if("ResizeObserver" in window) new ResizeObserver(postHeight).observe(frameEl);
+  window.addEventListener("load",postHeight);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(postHeight);
+})();
+</script>
+</body>
+</html>

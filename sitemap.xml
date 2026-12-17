@@ -7,8 +7,13 @@
     </url>
     <url>
         <loc>https://emilyhsiang.com/blog.html</loc>
-        <lastmod>2026-07-26</lastmod>
+        <lastmod>2026-12-17</lastmod>
         <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://emilyhsiang.com/articles/cognitive-surrender.html</loc>
+        <lastmod>2026-12-17</lastmod>
+        <priority>0.8</priority>
     </url>
     <url>
         <loc>https://emilyhsiang.com/articles/who-will-read-the-pile.html</loc>
