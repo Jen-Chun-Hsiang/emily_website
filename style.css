@@ -313,9 +313,7 @@ a:hover {
 
 .article-card,
 .reference-panel {
-    background: var(--container-bg);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: #ffffff;
     border: 1px solid var(--border-color);
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.12);
 }
